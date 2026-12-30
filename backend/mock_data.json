@@ -1,0 +1,31 @@
+{
+  "learner_persona": {
+    "name": "Ananya Sharma",
+    "email": "learner@demo.com",
+    "target_role": "Data Analyst",
+    "current_skills": [
+      { "skill": "Python", "level": 2 },
+      { "skill": "SQL", "level": 2 },
+      { "skill": "Excel", "level": 1 }
+    ],
+    "completed_courses": [
+      "Intermediate Python for Data",
+      "SQL Analytics & Window Functions"
+    ]
+  },
+  "target_role_requirements": {
+    "Data Analyst": [
+      { "skill": "Python", "required_level": 2, "priority": "high" },
+      { "skill": "SQL", "required_level": 2, "priority": "high" },
+      { "skill": "Statistics", "required_level": 2, "priority": "high" },
+      { "skill": "Power BI", "required_level": 1, "priority": "high" },
+      { "skill": "Excel", "required_level": 2, "priority": "medium" }
+    ]
+  },
+  "expected_gap_result": {
+    "matched": ["Python", "SQL"],
+    "partial": ["Excel"],
+    "missing": ["Statistics", "Power BI"],
+    "readiness_percent": 50
+  }
+}

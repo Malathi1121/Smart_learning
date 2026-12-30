@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart LMS — Skill Recommendation Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-badge">SL</div>
+        <div>
+          <h1>Smart LMS</h1>
+          <p class="muted">Skill Gap Analysis &amp; Learning Recommendation</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Log In</button>
+        <button id="tab-register" class="auth-tab" type="button">Register</button>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <label>Email
+          <input type="email" id="login-email" placeholder="learner@demo.com" required />
+        </label>
+        <label>Password
+          <input type="password" id="login-password" placeholder="••••••" required />
+        </label>
+        <button type="submit" class="btn btn-primary full-width">Sign In</button>
+        <div class="demo-box">
+          <span class="muted">Quick Demo Accounts:</span>
+          <div class="demo-buttons">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="fillDemo('learner@demo.com','demo123')">Learner (Data Analyst)</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="fillDemo('admin@demo.com','admin123')">Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="register-form" class="form-stack hidden">
+        <label>Full Name
+          <input type="text" id="reg-name" placeholder="Your Name" required />
+        </label>
+        <label>Email
+          <input type="email" id="reg-email" placeholder="you@example.com" required />
+        </label>
+        <label>Password
+          <input type="password" id="reg-password" placeholder="Min 4 characters" minlength="4" required />
+        </label>
+        <label>Target Job Role
+          <select id="reg-role"></select>
+        </label>
+        <button type="submit" class="btn btn-primary full-width">Create Account</button>
+      </form>
+
+      <p id="auth-error" class="error-text hidden"></p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand compact">
+        <div class="brand-badge">SL</div>
+        <div>
+          <h2>Smart LMS</h2>
+          <span id="sidebar-role-badge" class="badge badge-info">learner</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="mod-tag">M3</span> Skill Gap Dashboard
+        </button>
+        <button class="nav-btn" data-view="recommendations">
+          <span class="mod-tag">M4</span> Recommendations
+        </button>
+        <button class="nav-btn" data-view="progress">
+          <span class="mod-tag">M5</span> Courses &amp; Quizzes
+        </button>
+        <button class="nav-btn" data-view="report">
+          <span class="mod-tag">M6</span> Readiness Report
+        </button>
+        <button class="nav-btn" data-view="profile">
+          <span class="mod-tag">M1</span> Learner Profile
+        </button>
+        <button class="nav-btn" data-view="catalog">
+          <span class="mod-tag">M2</span> Role &amp; Course Catalog
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <strong id="sidebar-user-name">User</strong>
+          <span id="sidebar-user-email" class="muted"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost full-width">Log Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- M3: Skill Gap Analysis Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div>
+            <h1>Skill Gap Analysis</h1>
+            <p class="muted">Target Role: <strong id="dash-target-role">—</strong></p>
+          </div>
+          <button class="btn btn-secondary" onclick="switchView('profile')">Edit Skills / Role</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card accent">
+            <span class="stat-label">Role Readiness</span>
+            <div class="stat-value" id="stat-readiness">0%</div>
+            <div class="progress-bar"><div id="readiness-bar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Matched Skills</span>
+            <div class="stat-value text-success" id="stat-matched">0</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Partial Gaps</span>
+            <div class="stat-value text-warning" id="stat-partial">0</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Missing Skills</span>
+            <div class="stat-value text-danger" id="stat-missing">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Current Skills vs. Required Role Levels</h3>
+          <div id="gap-list" class="gap-list"></div>
+        </div>
+      </section>
+
+      <!-- M4: Recommendations -->
+      <section id="view-recommendations" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Recommended Learning Path</h1>
+            <p class="muted">Personalized courses mapped to your missing and partial skills.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="switchView('progress')">Go to My Courses</button>
+        </div>
+        <div id="recommendations-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- M5: Progress & Assessments -->
+      <section id="view-progress" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Courses, Progress &amp; Assessments</h1>
+            <p class="muted">Update course status or pass an MCQ quiz (≥ 70%) to automatically upgrade your skill.</p>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Skill</th>
+                <th>Level</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="progress-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- M6: Readiness Report -->
+      <section id="view-report" class="view">
+        <div class="view-header no-print">
+          <div>
+            <h1>Final Readiness Report</h1>
+            <p class="muted">Summary of current skills, gaps, course completions, and assessment scores.</p>
+          </div>
+          <div class="btn-row">
+            <button id="export-csv-btn" class="btn btn-secondary">Download CSV</button>
+            <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+        <div id="report-container" class="card report-card"></div>
+      </section>
+
+      <!-- M1: Profile -->
+      <section id="view-profile" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Learner Profile</h1>
+            <p class="muted">Manage your details, target career role, and current skill proficiency.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Basic Info &amp; Target Role</h3>
+            <form id="profile-form" class="form-stack">
+              <label>Full Name
+                <input type="text" id="prof-name" required />
+              </label>
+              <label>Target Job Role
+                <select id="prof-role"></select>
+              </label>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Add / Update Current Skill</h3>
+            <form id="add-skill-form" class="form-stack inline-form">
+              <label>Skill
+                <select id="add-skill-select"></select>
+              </label>
+              <label>Proficiency
+                <select id="add-skill-level">
+                  <option value="1">Beginner (1)</option>
+                  <option value="2">Intermediate (2)</option>
+                  <option value="3">Advanced (3)</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn-secondary">Add / Update</button>
+            </form>
+
+            <h4 class="section-sub">Your Skills</h4>
+            <div id="profile-skills-list" class="chip-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Completed Courses</h3>
+          <div id="profile-completed-list" class="muted"></div>
+        </div>
+      </section>
+
+      <!-- M2: Role & Course Catalog -->
+      <section id="view-catalog" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Role &amp; Course Catalog</h1>
+            <p class="muted">Target-role skill definitions and available learning modules.</p>
+          </div>
+        </div>
+
+        <div id="admin-forms" class="two-col hidden">
+          <div class="card">
+            <h3>Add New Skill (Admin / Trainer)</h3>
+            <form id="admin-skill-form" class="form-stack">
+              <label>Skill Name <input type="text" id="new-skill-name" placeholder="e.g., Tableau" required /></label>
+              <label>Category <input type="text" id="new-skill-cat" placeholder="Visualization" value="Technical" /></label>
+              <button type="submit" class="btn btn-primary">Add Skill</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Add New Course (Admin / Trainer)</h3>
+            <form id="admin-course-form" class="form-stack">
+              <label>Course Title <input type="text" id="new-course-title" placeholder="Tableau Dashboards" required /></label>
+              <label>Skill <select id="new-course-skill"></select></label>
+              <div class="two-col-mini">
+                <label>Difficulty
+                  <select id="new-course-diff">
+                    <option value="1">Beginner (1)</option>
+                    <option value="2">Intermediate (2)</option>
+                    <option value="3">Advanced (3)</option>
+                  </select>
+                </label>
+                <label>Duration (hrs) <input type="number" step="0.5" min="0.5" id="new-course-hrs" value="4" /></label>
+              </div>
+              <label>Description <input type="text" id="new-course-desc" placeholder="Short summary of course content" /></label>
+              <button type="submit" class="btn btn-primary">Add Course</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Job Roles &amp; Required Skills</h3>
+          <div id="catalog-roles-grid" class="cards-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Assessment Quiz Modal -->
+  <div id="quiz-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="quiz-title">Assessment</h3>
+          <p class="muted" id="quiz-subtitle">Score ≥ 70% to pass and upgrade your skill.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeQuizModal()">✕</button>
+      </div>
+      <form id="quiz-form" class="form-stack"></form>
+      <div id="quiz-result" class="quiz-result hidden"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

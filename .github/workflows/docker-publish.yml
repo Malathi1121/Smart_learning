@@ -1,21 +1,22 @@
 
 name: Smart Learning Docker Build
 
-# Trigger workflow when code is pushed to main
 on:
   push:
     branches:
       - main
 
-  # Allow manual execution
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Get source code from GitHub
+      # Step 1: Get project code from GitHub
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -37,4 +38,4 @@ jobs:
           context: .
           file: ./dockerfile
           push: true
-          tags: ${{ secrets.SMART_LEARNING }}/smart_learning:latest
+          tags: malathi30/smart_learning:latest
